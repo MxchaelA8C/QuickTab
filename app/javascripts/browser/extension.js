@@ -1,7 +1,7 @@
 var extension = {
   getUrl: function(file) {
-    return chrome.extension.getURL(file);
+    return chrome.runtime.getURL(file);
   }
-}
+};
 
-module.exports = extension;
+export default extension;

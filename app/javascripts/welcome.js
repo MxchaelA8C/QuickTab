@@ -1,5 +1,3 @@
-var templates = require('./modules/templates.js');
+import templates from './modules/templates.js';
 
-$(function() {
-  templates.show('welcome', null, $("body"));
-});
+templates.show('welcome', null, document.body);

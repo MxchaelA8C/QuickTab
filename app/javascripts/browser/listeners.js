@@ -1,4 +1,8 @@
-var browser = require('../modules/browser.js');
+import browser from '../modules/browser.js';
+
+// Listeners must be registered synchronously at the top level: the service
+// worker is restarted for each event, and Chrome only delivers events to
+// handlers that are attached during that initial evaluation.
 
 // Adds page action to any /agent URLs
 chrome.webNavigation.onDOMContentLoaded.addListener(function(details) {
@@ -9,6 +13,11 @@ chrome.webNavigation.onDOMContentLoaded.addListener(function(details) {
 // or Chrome updates
 chrome.runtime.onInstalled.addListener(function(details) {
   browser.didInstall(details);
+});
+
+// The global action state does not survive a browser restart, so reapply it.
+chrome.runtime.onStartup.addListener(function() {
+  browser.pageAction.disableByDefault();
 });
 
 // Listen for navigation events the moment they occur, for zendesk.com URLs

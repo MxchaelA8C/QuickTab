@@ -1,5 +1,3 @@
-var browser = require('./browser.js');
-
 var urlMatch = {
 
   LOTUS_ROUTE: /^https?:\/\/(.*).zendesk.com\/agent\/(?!chat|voice)\#?\/?(.*)$/,
@@ -64,4 +62,4 @@ var urlMatch = {
 
 };
 
-module.exports = urlMatch;
+export default urlMatch;

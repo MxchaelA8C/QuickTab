@@ -1,5 +1,8 @@
-var browser = require('./browser.js');
+import browser from './browser.js';
 
+// Handlebars is loaded as a plain script before the modules run, and the
+// templates are precompiled at build time -- runtime compilation would need
+// new Function(), which the MV3 content security policy forbids.
 var templates = {
   init: function() {
     this._registerHandlebarsHelpers();
@@ -9,10 +12,9 @@ var templates = {
     return Handlebars.templates[template](context);
   },
 
-  show: function(template, context, $element) {
-    var output = this.render(template, context);
-
-    $element.prop("id", template).html(output);
+  show: function(template, context, element) {
+    element.id        = template;
+    element.innerHTML = this.render(template, context);
   },
 
   _registerHandlebarsHelpers: function() {
@@ -26,7 +28,8 @@ var templates = {
       );
     });
 
-    // ifSettingEnabled Helper
+    // ifSettingEnabled Helper -- synchronous, so storage.load must already
+    // have resolved before a template using it is rendered.
     Handlebars.registerHelper('enabledSetting', function(settingName, expectedSettingValue) {
       var settingEnabled = '',
           settingValue   = browser.storage.get(settingName);
@@ -42,4 +45,4 @@ var templates = {
 
 templates.init();
 
-module.exports = templates;
+export default templates;

@@ -1,54 +1,59 @@
-var templates = require('./templates.js'),
-    browser   = require('./browser.js');
+import templates from './templates.js';
+import browser from './browser.js';
 
 var popup = {
 
   init: function() {
-    var self         = this,
-        disabledFor  = browser.storage.get('disabledFor');
+    var disabledFor = browser.storage.get('disabledFor');
 
-    templates.show('popup', { disabledDuration: disabledFor }, $("body"));
+    templates.show('popup', { disabledDuration: disabledFor }, document.body);
     this.bindings();
   },
 
   bindings: function() {
     var self = this;
 
-    $("a").blur();
-    $("#settings-url-types a").click(function() {
-      var urlType = $(this).data('url-type');
-
-      self.setUrlDetection(urlType);
+    document.querySelectorAll('#settings-url-types a').forEach(function(link) {
+      link.addEventListener('click', function(event) {
+        event.preventDefault();
+        self.setUrlDetection(link.dataset.urlType);
+      });
     });
 
-    $("#settings-help-welcome").click(function() {
-      browser.openWelcome();
-    });
+    var welcomeLink = document.getElementById('settings-help-welcome');
+
+    if (welcomeLink) {
+      welcomeLink.addEventListener('click', function(event) {
+        event.preventDefault();
+        browser.openWelcome();
+      });
+    }
   },
 
-  disable: function(disableFor) {
-    browser.pageAction.setIcon('disabled');
-    this.closePopup();
+  disable: function() {
+    return browser.pageAction.setIcon('disabled');
   },
 
   enable: function() {
-    browser.pageAction.setIcon('enabled');
-    this.closePopup();
+    return browser.pageAction.setIcon('enabled');
   },
 
   setUrlDetection: function(option) {
     var self = this;
 
-    browser.storage.set('urlDetection', option);
-
-    switch(option) {
-      case 'allUrls':
-      case 'ticketUrls':
-        self.enable();
-        break;
-      case 'noUrls':
-        self.disable();
-    }
+    // Both the write and the icon update are async now, and closing the popup
+    // tears down this context -- so wait for them before calling window.close.
+    browser.storage.set('urlDetection', option).then(function() {
+      switch (option) {
+        case 'allUrls':
+        case 'ticketUrls':
+          return self.enable();
+        case 'noUrls':
+          return self.disable();
+      }
+    }).then(function() {
+      self.closePopup();
+    });
   },
 
   closePopup: function() {
@@ -56,4 +61,4 @@ var popup = {
   }
 };
 
-module.exports = popup;
+export default popup;
