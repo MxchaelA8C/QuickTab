@@ -20,31 +20,37 @@ QuickTab requests permission to read and change your data on `zendesk.com` sites
 
 ## Installing locally (unpacked)
 
-Because the extension is not published on the Chrome Web Store, install it as an unpacked extension:
-
-1. Grab a build from the [`releases/`](releases) directory (or build from source — see below), and unzip it if needed.
-2. Open `chrome://extensions` in Chrome.
-3. Enable **Developer mode** (top right).
-4. Click **Load unpacked** and select the unzipped extension folder (the one containing `manifest.json`).
-
-## Building from source
-
-QuickTab is built with [Grunt](https://gruntjs.com/).
+Because the extension is not published on the Chrome Web Store, install it as an unpacked extension. Build it first — the `app/` directory is source and will not load directly, as the stylesheets and templates need compiling.
 
 ```bash
 npm install
-npx grunt        # build
+npm run build
 ```
 
-Build output and packaged releases are generated per the tasks defined in [`Gruntfile.js`](Gruntfile.js).
+1. Open `chrome://extensions` in Chrome.
+2. Enable **Developer mode** (top right).
+3. Click **Load unpacked** and select the generated `build/` directory (the one containing `manifest.json`).
+
+After changing anything under `app/`, run `npm run build` again and press the reload button on the extension's card in `chrome://extensions`. Both steps are needed — service worker changes in particular only take effect after that reload.
+
+> The zip in [`releases/`](releases) predates the Manifest V3 migration and will no longer load in current Chrome. Build from source instead.
+
+## Building from source
+
+| Command | What it does |
+|---------|--------------|
+| `npm run build` | Compiles into `build/` |
+| `npm run watch` | Rebuilds on change (still reload in Chrome to pick it up) |
+| `npm run package` | Builds and writes a `.zip` into `releases/` |
+
+The sources are native ES modules, so there is no bundler. The only compile steps are [dart-sass](https://sass-lang.com/dart-sass/) for the stylesheets and the Handlebars precompiler for the templates — templates must be precompiled because runtime compilation needs `new Function()`, which the Manifest V3 content security policy blocks. See [`scripts/build.mjs`](scripts/build.mjs).
 
 ## Roadmap
 
-This fork's near-term goals:
-
-- Migrate from Manifest V2 to **Manifest V3** (required by current Chrome).
-- Refresh the build toolchain and dependencies.
+- ~~Migrate from Manifest V2 to **Manifest V3** (required by current Chrome).~~ Done.
+- ~~Refresh the build toolchain and dependencies.~~ Done — Grunt, Webpack and Ruby Sass are gone.
 - Verify compatibility with the current Zendesk Support agent workspace.
+- Carry existing users' saved settings over from `localStorage` to `chrome.storage`.
 
 ## Contributing
 
